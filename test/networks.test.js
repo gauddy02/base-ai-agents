@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { getBaseNetwork, getExplorerUrl } from "../src/networks.js";
+import { getBaseNetwork, getExplorerUrl, isBaseNetwork } from "../src/networks.js";
 
 test("resolves Base Mainnet aliases", () => {
   for (const alias of ["base", "mainnet", "8453", "eip155:8453"]) {
@@ -11,6 +11,15 @@ test("resolves Base Mainnet aliases", () => {
 test("resolves Base Sepolia aliases", () => {
   for (const alias of ["sepolia", "84532", "eip155:84532"]) {
     assert.equal(getBaseNetwork(alias).chainId, 84532);
+  }
+});
+
+test("identifies supported Base networks without throwing", () => {
+  for (const alias of ["base", "mainnet", 8453, "eip155:8453", "sepolia", 84532, "eip155:84532"]) {
+    assert.equal(isBaseNetwork(alias), true);
+  }
+  for (const input of ["ethereum", "84532x", "", null, undefined]) {
+    assert.equal(isBaseNetwork(input), false);
   }
 });
 
