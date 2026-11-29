@@ -44,6 +44,19 @@ export function getBaseNetwork(input) {
 }
 
 /**
+ * Check whether an input identifies a supported Base network.
+ * Unlike getBaseNetwork(), this predicate returns false instead of throwing.
+ */
+export function isBaseNetwork(input) {
+  try {
+    getBaseNetwork(input);
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+/**
  * Resolve an RPC endpoint for a Base network.
  * Pass an environment-like object to override the public default endpoint.
  */

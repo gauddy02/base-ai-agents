@@ -5,8 +5,8 @@ Small, dependency-free utilities for AI agents and applications built on Base.
 ## What's included
 
 - **Base network metadata:** chain IDs, CAIP-2 identifiers, RPC environment-variable names, default RPC endpoints, Basescan URLs, and official USDC contract addresses for Base Mainnet and Base Sepolia.
+- **Network detection and normalization:** check whether an input identifies a supported Base network, and resolve common aliases such as `base`, `mainnet`, `sepolia`, numeric chain IDs, and CAIP-2 identifiers.
 - **RPC endpoint resolution:** select the correct public Base RPC endpoint or provide a network-specific custom endpoint.
-- **Network normalization:** resolve common aliases such as `base`, `mainnet`, `sepolia`, numeric chain IDs, and CAIP-2 identifiers.
 - **Explorer links:** safely build Basescan transaction and address URLs.
 - **Exact USDC math:** convert human-readable amounts to six-decimal atomic units using `BigInt`, avoiding floating-point rounding errors.
 
@@ -26,13 +26,18 @@ No third-party runtime dependencies are required.
 ## Quick start
 
 ```js
-import { getBaseNetwork, getBaseRpcUrl, getExplorerUrl } from "./src/networks.js";
+import { getBaseNetwork, getBaseRpcUrl, getExplorerUrl, isBaseNetwork } from "./src/networks.js";
 import { parseUsdc, formatUsdc } from "./src/usdc.js";
 
 const network = getBaseNetwork("eip155:84532");
 console.log(network.name);       // Base Sepolia
 console.log(network.chainId);    // 84532
 console.log(network.usdc);       // Base Sepolia USDC contract
+
+// Use a non-throwing guard when accepting a user- or agent-supplied chain.
+if (isBaseNetwork(process.env.CHAIN_ID)) {
+  console.log("Supported Base network");
+}
 
 // Uses the public endpoint unless the matching environment variable is set.
 const rpcUrl = getBaseRpcUrl("sepolia", process.env);
@@ -52,6 +57,10 @@ console.log(getExplorerUrl("sepolia", txHash));
 ### `getBaseNetwork(input)`
 
 Accepts `base`, `mainnet`, `8453`, `eip155:8453`, `base-mainnet`, `sepolia`, `84532`, `eip155:84532`, or `base-sepolia`. Returns a fresh network metadata object. Throws for unsupported networks.
+
+### `isBaseNetwork(input)`
+
+Returns `true` when the input resolves to Base Mainnet or Base Sepolia, and `false` for unsupported values. It accepts the same aliases as `getBaseNetwork` and is useful for validating untrusted chain identifiers without exception handling.
 
 ### `getBaseRpcUrl(network, env = {})`
 
