@@ -75,6 +75,15 @@ Returns the configured RPC URL for a supported Base network. It reads `BASE_MAIN
 
 Builds a Basescan URL for a 32-byte transaction hash or 20-byte EVM address. The type must be `tx` or `address`.
 
+
+### `getBaseUsdcAddress(network)`
+
+Returns the official USDC contract address for Base Mainnet or Base Sepolia. It accepts the same network aliases as `getBaseNetwork`.
+
+### `isBaseUsdcAddress(network, address)`
+
+Returns `true` when a valid 20-byte EVM address matches the official USDC contract configured for the selected Base network (case-insensitive), or `false` otherwise. It checks address identity only; it does not verify contract code or token authenticity.
+
 ### `parseUsdc(amount)`
 
 Converts a non-negative decimal amount with up to six fractional digits into a `BigInt` atomic-unit value. Pass amounts as strings to preserve the exact input.
