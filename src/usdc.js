@@ -10,7 +10,7 @@ export function parseUsdc(amount) {
     throw new TypeError("USDC amount must be a string or number");
   }
   const value = String(amount);
-  if (!/^(0|[1-9][0-9]*)(\.[0-9]{1,6})?$/.test(value)) {
+  if (!/^(0|[1-9][0-9]*)(\\.[0-9]{1,6})?$/.test(value)) {
     throw new Error("USDC amount must be non-negative with at most 6 decimals");
   }
   const [whole, fraction = ""] = value.split(".");
@@ -29,4 +29,17 @@ export function formatUsdc(atomicAmount) {
   const whole = amount / UNIT;
   const fraction = (amount % UNIT).toString().padStart(DECIMALS, "0").replace(/0+$/, "");
   return fraction ? `${whole}.${fraction}` : whole.toString();
+}
+
+/**
+ * Compare two human-readable USDC amounts exactly.
+ * Returns -1 when left is smaller, 0 when equal, and 1 when left is greater.
+ * Prefer decimal strings to preserve the exact amount supplied by a user or API.
+ */
+export function compareUsdcAmounts(left, right) {
+  const leftAtomic = parseUsdc(left);
+  const rightAtomic = parseUsdc(right);
+  if (leftAtomic < rightAtomic) return -1;
+  if (leftAtomic > rightAtomic) return 1;
+  return 0;
 }
