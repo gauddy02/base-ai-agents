@@ -8,7 +8,7 @@ Small, dependency-free utilities for AI agents and applications built on Base.
 - **Network detection and normalization:** check whether an input identifies a supported Base network, and resolve common aliases such as `base`, `mainnet`, `sepolia`, numeric chain IDs, and CAIP-2 identifiers.
 - **RPC endpoint resolution:** select the correct public Base RPC endpoint or provide a network-specific custom endpoint.
 - **Explorer links:** safely build Basescan transaction and address URLs.
-- **Exact USDC math:** convert human-readable amounts to six-decimal atomic units using `BigInt`, avoiding floating-point rounding errors.
+- **Exact USDC math:** convert, format, and compare six-decimal USDC amounts using `BigInt`, avoiding floating-point rounding errors.
 
 ## Requirements
 
@@ -27,7 +27,7 @@ No third-party runtime dependencies are required.
 
 ```js
 import { getBaseNetwork, getBaseRpcUrl, getExplorerUrl, isBaseNetwork } from "./src/networks.js";
-import { parseUsdc, formatUsdc } from "./src/usdc.js";
+import { parseUsdc, formatUsdc, compareUsdcAmounts } from "./src/usdc.js";
 
 const network = getBaseNetwork("eip155:84532");
 console.log(network.name);       // Base Sepolia
@@ -46,6 +46,11 @@ console.log(rpcUrl); // https://sepolia.base.org (by default)
 const paymentAmount = parseUsdc("0.025");
 console.log(paymentAmount);      // 25000n (USDC atomic units)
 console.log(formatUsdc(paymentAmount)); // "0.025"
+
+// Compare payment amounts exactly before applying an agent spending limit.
+if (compareUsdcAmounts("4.999999", "5.00") < 0) {
+  console.log("Payment is below the 5 USDC limit");
+}
 
 const txHash = "0x" + "a".repeat(64);
 console.log(getExplorerUrl("sepolia", txHash));
@@ -78,9 +83,14 @@ Converts a non-negative decimal amount with up to six fractional digits into a `
 
 Converts a non-negative integer string or `BigInt` atomic-unit value into a trimmed decimal string.
 
+### `compareUsdcAmounts(left, right)`
+
+Compares two human-readable USDC amounts exactly and returns `-1`, `0`, or `1`. It accepts the same non-negative, maximum-six-decimal inputs as `parseUsdc`. This is useful for checking payment amounts against agent spending limits without converting to JavaScript floating-point numbers.
+
 ## Safety notes
 
 - The RPC URL helper only resolves configuration; it does not make RPC requests, sign transactions, or move funds.
+- USDC comparison is an exact local calculation only; integrations must still enforce limits at the wallet or signing boundary.
 - Public RPC endpoints may have rate limits. Use a provider endpoint for production workloads and keep provider credentials in environment variables.
 - Never hardcode private keys or seed phrases.
 - Use Base Sepolia while developing and verify network/token configuration before mainnet use.
