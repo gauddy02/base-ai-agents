@@ -101,3 +101,22 @@ export function getExplorerUrl(network, value, type = "tx") {
   const base = getBaseNetwork(network).explorerUrl;
   return `${base}/${type}/${value}`;
 }
+
+/**
+ * Build EIP-3085 wallet_addEthereumChain parameters for Base Mainnet or Base Sepolia.
+ * The optional env object uses the same RPC override keys as getBaseRpcUrl().
+ */
+export function getBaseWalletAddChainParams(network, env = {}) {
+  const metadata = getBaseNetwork(network);
+  return {
+    chainId: `0x${metadata.chainId.toString(16)}`,
+    chainName: metadata.name,
+    nativeCurrency: {
+      name: "Ether",
+      symbol: "ETH",
+      decimals: 18,
+    },
+    rpcUrls: [getBaseRpcUrl(network, env)],
+    blockExplorerUrls: [metadata.explorerUrl],
+  };
+}
