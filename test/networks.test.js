@@ -1,6 +1,11 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { getBaseNetwork, getExplorerUrl, isBaseNetwork } from "../src/networks.js";
+import {
+  getBaseNetwork,
+  getExplorerUrl,
+  getBaseWalletAddChainParams,
+  isBaseNetwork,
+} from "../src/networks.js";
 
 test("resolves Base Mainnet aliases", () => {
   for (const alias of ["base", "mainnet", "8453", "eip155:8453"]) {
@@ -46,4 +51,33 @@ test("rejects invalid explorer values, lengths, and types", () => {
   assert.throws(() => getExplorerUrl("base", address), /transaction hash/);
   assert.throws(() => getExplorerUrl("base", hash, "address"), /address/);
   assert.throws(() => getExplorerUrl("base", hash, "block"), /Explorer type/);
+});
+
+test("builds EIP-3085 wallet parameters for Base Mainnet", () => {
+  assert.deepEqual(getBaseWalletAddChainParams("base"), {
+    chainId: "0x2105",
+    chainName: "Base",
+    nativeCurrency: { name: "Ether", symbol: "ETH", decimals: 18 },
+    rpcUrls: ["https://mainnet.base.org"],
+    blockExplorerUrls: ["https://basescan.org"],
+  });
+});
+
+test("builds EIP-3085 wallet parameters for Base Sepolia and custom RPC", () => {
+  assert.deepEqual(getBaseWalletAddChainParams("sepolia", {
+    BASE_SEPOLIA_RPC_URL: "https://rpc.example.test",
+  }), {
+    chainId: "0x14a34",
+    chainName: "Base Sepolia",
+    nativeCurrency: { name: "Ether", symbol: "ETH", decimals: 18 },
+    rpcUrls: ["https://rpc.example.test"],
+    blockExplorerUrls: ["https://sepolia.basescan.org"],
+  });
+});
+
+test("wallet parameters reject unsupported networks and unsafe RPC overrides", () => {
+  assert.throws(() => getBaseWalletAddChainParams("ethereum"), /Unsupported Base network/);
+  assert.throws(() => getBaseWalletAddChainParams("base", {
+    BASE_MAINNET_RPC_URL: "javascript:alert(1)",
+  }), /HTTP\(S\)/);
 });
