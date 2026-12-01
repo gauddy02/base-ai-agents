@@ -7,6 +7,7 @@ Small, dependency-free utilities for AI agents and applications built on Base.
 - **Base network metadata:** chain IDs, CAIP-2 identifiers, RPC environment-variable names, default RPC endpoints, Basescan URLs, and official USDC contract addresses for Base Mainnet and Base Sepolia.
 - **Network detection and normalization:** check whether an input identifies a supported Base network, and resolve common aliases such as `base`, `mainnet`, `sepolia`, numeric chain IDs, and CAIP-2 identifiers.
 - **RPC endpoint resolution:** select the correct public Base RPC endpoint or provide a network-specific custom endpoint.
+- **Wallet network setup:** generate EIP-3085 `wallet_addEthereumChain` parameters for Base Mainnet and Base Sepolia.
 - **Explorer links:** safely build Basescan transaction and address URLs.
 - **Exact USDC math:** convert, format, and compare six-decimal USDC amounts using `BigInt`, avoiding floating-point rounding errors.
 
@@ -26,7 +27,13 @@ No third-party runtime dependencies are required.
 ## Quick start
 
 ```js
-import { getBaseNetwork, getBaseRpcUrl, getExplorerUrl, isBaseNetwork } from "./src/networks.js";
+import {
+  getBaseNetwork,
+  getBaseRpcUrl,
+  getBaseWalletAddChainParams,
+  getExplorerUrl,
+  isBaseNetwork,
+} from "./src/networks.js";
 import { parseUsdc, formatUsdc, compareUsdcAmounts } from "./src/usdc.js";
 
 const network = getBaseNetwork("eip155:84532");
@@ -43,11 +50,14 @@ if (isBaseNetwork(process.env.CHAIN_ID)) {
 const rpcUrl = getBaseRpcUrl("sepolia", process.env);
 console.log(rpcUrl); // https://sepolia.base.org (by default)
 
+// Build parameters for wallet_addEthereumChain (EIP-3085).
+const addChainParams = getBaseWalletAddChainParams("base", process.env);
+console.log(addChainParams.chainId); // "0x2105"
+
+// Compare payment amounts exactly before applying an agent spending limit.
 const paymentAmount = parseUsdc("0.025");
 console.log(paymentAmount);      // 25000n (USDC atomic units)
 console.log(formatUsdc(paymentAmount)); // "0.025"
-
-// Compare payment amounts exactly before applying an agent spending limit.
 if (compareUsdcAmounts("4.999999", "5.00") < 0) {
   console.log("Payment is below the 5 USDC limit");
 }
@@ -71,10 +81,13 @@ Returns `true` when the input resolves to Base Mainnet or Base Sepolia, and `fal
 
 Returns the configured RPC URL for a supported Base network. It reads `BASE_MAINNET_RPC_URL` for Mainnet or `BASE_SEPOLIA_RPC_URL` for Sepolia from the optional environment-like object. If the value is missing or blank, it falls back to the public endpoint (`https://mainnet.base.org` or `https://sepolia.base.org`). Only absolute HTTP(S) URLs without embedded credentials are accepted. Pass `process.env` in Node.js to use environment variables.
 
+### `getBaseWalletAddChainParams(network, env = {})`
+
+Returns an EIP-3085-compatible object for `wallet_addEthereumChain`, including the hexadecimal chain ID, network name, ETH native currency metadata, configured RPC URL, and Basescan URL. Accepts the same network aliases as `getBaseNetwork` and the same optional RPC overrides as `getBaseRpcUrl`. This helper only builds wallet request parameters; it does not connect to a wallet or submit a request.
+
 ### `getExplorerUrl(network, value, type = "tx")`
 
 Builds a Basescan URL for a 32-byte transaction hash or 20-byte EVM address. The type must be `tx` or `address`.
-
 
 ### `getBaseUsdcAddress(network)`
 
@@ -99,6 +112,7 @@ Compares two human-readable USDC amounts exactly and returns `-1`, `0`, or `1`. 
 ## Safety notes
 
 - The RPC URL helper only resolves configuration; it does not make RPC requests, sign transactions, or move funds.
+- The wallet helper only constructs EIP-3085 parameters; applications must still ask the user to approve wallet network changes.
 - USDC comparison is an exact local calculation only; integrations must still enforce limits at the wallet or signing boundary.
 - Public RPC endpoints may have rate limits. Use a provider endpoint for production workloads and keep provider credentials in environment variables.
 - Never hardcode private keys or seed phrases.
