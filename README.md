@@ -9,7 +9,7 @@ Small, dependency-free utilities for AI agents and applications built on Base.
 - **RPC endpoint resolution:** select the correct public Base RPC endpoint or provide a network-specific custom endpoint.
 - **Wallet network setup:** generate EIP-3085 `wallet_addEthereumChain` parameters for Base Mainnet and Base Sepolia.
 - **Explorer links:** safely build Basescan transaction and address URLs.
-- **Exact USDC math:** convert, format, and compare six-decimal USDC amounts using `BigInt`, avoiding floating-point rounding errors.
+- **Exact USDC math and calldata:** parse, format, compare six-decimal USDC amounts, and encode ERC-20 transfer calldata without floating-point arithmetic.
 
 ## Requirements
 
@@ -35,6 +35,7 @@ import {
   isBaseNetwork,
 } from "./src/networks.js";
 import { parseUsdc, formatUsdc, compareUsdcAmounts } from "./src/usdc.js";
+import { encodeUsdcTransferData } from "./src/erc20.js";
 
 const network = getBaseNetwork("eip155:84532");
 console.log(network.name);       // Base Sepolia
@@ -61,6 +62,13 @@ console.log(formatUsdc(paymentAmount)); // "0.025"
 if (compareUsdcAmounts("4.999999", "5.00") < 0) {
   console.log("Payment is below the 5 USDC limit");
 }
+
+// Encode a USDC transfer call for a wallet or transaction builder.
+const calldata = encodeUsdcTransferData(
+  "0x1111111111111111111111111111111111111111",
+  "1.25",
+);
+console.log(calldata.slice(0, 10)); // "0xa9059cbb" (transfer selector)
 
 const txHash = "0x" + "a".repeat(64);
 console.log(getExplorerUrl("sepolia", txHash));
@@ -109,10 +117,15 @@ Converts a non-negative integer string or `BigInt` atomic-unit value into a trim
 
 Compares two human-readable USDC amounts exactly and returns `-1`, `0`, or `1`. It accepts the same non-negative, maximum-six-decimal inputs as `parseUsdc`. This is useful for checking payment amounts against agent spending limits without converting to JavaScript floating-point numbers.
 
+### `encodeUsdcTransferData(recipient, amount)`
+
+Returns ABI-encoded calldata for the ERC-20 `transfer(address,uint256)` function using USDC's six-decimal amount format. It validates the recipient address and uint256 amount range. The output is transaction input data only: it does not choose a token contract, sign, or broadcast a transaction. Before signing, applications must independently verify the selected network and USDC contract address.
+
 ## Safety notes
 
 - The RPC URL helper only resolves configuration; it does not make RPC requests, sign transactions, or move funds.
 - The wallet helper only constructs EIP-3085 parameters; applications must still ask the user to approve wallet network changes.
+- The transfer encoder only creates calldata. It does not verify the token contract, select a network, sign, or send a transaction.
 - USDC comparison is an exact local calculation only; integrations must still enforce limits at the wallet or signing boundary.
 - Public RPC endpoints may have rate limits. Use a provider endpoint for production workloads and keep provider credentials in environment variables.
 - Never hardcode private keys or seed phrases.
