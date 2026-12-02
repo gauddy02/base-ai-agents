@@ -4,10 +4,10 @@ import { encodeUsdcTransferData } from "../src/erc20.js";
 
 const recipient = "0x1111111111111111111111111111111111111111";
 
-test("encodes the ERC-20 transfer selector and recipient", () => {
+test("encodes the ERC-20 transfer selector and ABI-padded recipient", () => {
   const data = encodeUsdcTransferData(recipient, "1");
   assert.equal(data.slice(0, 10), "0xa9059cbb");
-  assert.equal(data.slice(10, 74), recipient.slice(2));
+  assert.equal(data.slice(10, 74), recipient.slice(2).toLowerCase().padStart(64, "0"));
   assert.equal(data.length, 2 + 8 + 64 + 64);
 });
 
@@ -21,7 +21,7 @@ test("encodes six-decimal USDC amounts exactly", () => {
 test("normalizes recipient address casing in calldata", () => {
   const mixedCase = "0xAaAaAaAaAaAaAaAaAaAaAaAaAaAaAaAaAaAaAaAa";
   const data = encodeUsdcTransferData(mixedCase, "2");
-  assert.equal(data.slice(10, 74), mixedCase.slice(2).toLowerCase());
+  assert.equal(data.slice(10, 74), mixedCase.slice(2).toLowerCase().padStart(64, "0"));
 });
 
 test("rejects invalid recipients and malformed USDC amounts", () => {
