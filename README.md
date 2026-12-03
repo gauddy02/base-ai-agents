@@ -9,7 +9,7 @@ Small, dependency-free utilities for AI agents and applications built on Base.
 - **RPC endpoint resolution:** select the correct public Base RPC endpoint or provide a network-specific custom endpoint.
 - **Wallet network setup:** generate EIP-3085 `wallet_addEthereumChain` parameters for Base Mainnet and Base Sepolia.
 - **Explorer links:** safely build Basescan transaction and address URLs.
-- **Exact USDC math and calldata:** parse, format, compare six-decimal USDC amounts, and encode ERC-20 transfer calldata without floating-point arithmetic.
+- **Exact USDC math, calldata, and event decoding:** parse, format, compare six-decimal USDC amounts, encode ERC-20 transfer calldata, and decode USDC Transfer event logs without floating-point arithmetic.
 
 ## Requirements
 
@@ -36,6 +36,7 @@ import {
 } from "./src/networks.js";
 import { parseUsdc, formatUsdc, compareUsdcAmounts } from "./src/usdc.js";
 import { encodeUsdcTransferData } from "./src/erc20.js";
+import { decodeUsdcTransferLog } from "./src/erc20-events.js";
 
 const network = getBaseNetwork("eip155:84532");
 console.log(network.name);       // Base Sepolia
@@ -69,6 +70,18 @@ const calldata = encodeUsdcTransferData(
   "1.25",
 );
 console.log(calldata.slice(0, 10)); // "0xa9059cbb" (transfer selector)
+
+// Decode a Transfer log obtained from a transaction receipt.
+const transfer = decodeUsdcTransferLog({
+  address: network.usdc,
+  topics: [
+    "0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef",
+    "0x0000000000000000000000001111111111111111111111111111111111111111",
+    "0x0000000000000000000000002222222222222222222222222222222222222222",
+  ],
+  data: "0x" + (1250000n).toString(16).padStart(64, "0"),
+});
+console.log(transfer.amount); // "1.25"
 
 const txHash = "0x" + "a".repeat(64);
 console.log(getExplorerUrl("sepolia", txHash));
@@ -121,11 +134,16 @@ Compares two human-readable USDC amounts exactly and returns `-1`, `0`, or `1`. 
 
 Returns ABI-encoded calldata for the ERC-20 `transfer(address,uint256)` function using USDC's six-decimal amount format. It validates the recipient address and uint256 amount range. The output is transaction input data only: it does not choose a token contract, sign, or broadcast a transaction. Before signing, applications must independently verify the selected network and USDC contract address.
 
+### `decodeUsdcTransferLog(log)`
+
+Decodes an ERC-20 `Transfer(address,address,uint256)` event log into the normalized contract address, sender, recipient, atomic USDC amount, and human-readable six-decimal amount. It validates the event signature, indexed address topics, and 32-byte amount data. Verify the log's contract address against the official USDC address for the selected Base network before trusting the result; this helper does not fetch receipts or verify transaction finality.
+
 ## Safety notes
 
 - The RPC URL helper only resolves configuration; it does not make RPC requests, sign transactions, or move funds.
 - The wallet helper only constructs EIP-3085 parameters; applications must still ask the user to approve wallet network changes.
 - The transfer encoder only creates calldata. It does not verify the token contract, select a network, sign, or send a transaction.
+- The event decoder only parses a supplied log. Applications must verify the emitting contract, transaction receipt status, and required confirmation/finality policy before treating a payment as settled.
 - USDC comparison is an exact local calculation only; integrations must still enforce limits at the wallet or signing boundary.
 - Public RPC endpoints may have rate limits. Use a provider endpoint for production workloads and keep provider credentials in environment variables.
 - Never hardcode private keys or seed phrases.
