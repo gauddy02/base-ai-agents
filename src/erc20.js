@@ -1,24 +1,40 @@
 import { parseUsdc } from "./usdc.js";
 
 const TRANSFER_SELECTOR = "a9059cbb";
+const APPROVE_SELECTOR = "095ea7b3";
 const UINT256_MAX = (1n << 256n) - 1n;
+
+function encodeAddress(address, label) {
+  if (typeof address !== "string" || !/^0x[a-fA-F0-9]{40}$/.test(address)) {
+    throw new Error(`${label} must be a valid 20-byte EVM address`);
+  }
+  return address.slice(2).toLowerCase().padStart(64, "0");
+}
+
+function encodeUint256(value) {
+  if (value > UINT256_MAX) {
+    throw new Error("USDC amount exceeds the uint256 limit");
+  }
+  return value.toString(16).padStart(64, "0");
+}
 
 /**
  * Encode ERC-20 transfer(address,uint256) calldata for a six-decimal USDC amount.
  * This only encodes data; it does not select a token contract, sign, or send a transaction.
  */
 export function encodeUsdcTransferData(recipient, amount) {
-  if (typeof recipient !== "string" || !/^0x[a-fA-F0-9]{40}$/.test(recipient)) {
-    throw new Error("Recipient must be a valid 20-byte EVM address");
-  }
-
+  const encodedRecipient = encodeAddress(recipient, "Recipient");
   const atomicAmount = parseUsdc(amount);
-  if (atomicAmount > UINT256_MAX) {
-    throw new Error("USDC amount exceeds the uint256 limit");
-  }
+  return `0x${TRANSFER_SELECTOR}${encodedRecipient}${encodeUint256(atomicAmount)}`;
+}
 
-  const encodedRecipient = recipient.slice(2).toLowerCase().padStart(64, "0");
-  const encodedAmount = atomicAmount.toString(16).padStart(64, "0");
-
-  return `0x${TRANSFER_SELECTOR}${encodedRecipient}${encodedAmount}`;
+/**
+ * Encode ERC-20 approve(address,uint256) calldata for a six-decimal USDC amount.
+ * Review the spender and allowance amount carefully before asking a wallet to sign.
+ * This only encodes data; it does not select a token contract, sign, or send a transaction.
+ */
+export function encodeUsdcApproveData(spender, amount) {
+  const encodedSpender = encodeAddress(spender, "Spender");
+  const atomicAmount = parseUsdc(amount);
+  return `0x${APPROVE_SELECTOR}${encodedSpender}${encodeUint256(atomicAmount)}`;
 }
