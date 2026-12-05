@@ -9,7 +9,7 @@ Small, dependency-free utilities for AI agents and applications built on Base.
 - **RPC endpoint resolution:** select the correct public Base RPC endpoint or provide a network-specific custom endpoint.
 - **Wallet network setup:** generate EIP-3085 `wallet_addEthereumChain` parameters for Base Mainnet and Base Sepolia.
 - **Explorer links:** safely build Basescan transaction and address URLs.
-- **Exact USDC math, calldata, and event decoding:** parse, format, compare six-decimal USDC amounts, encode ERC-20 transfer calldata, and decode USDC Transfer event logs without floating-point arithmetic.
+- **Exact USDC math, calldata, and event decoding:** parse and format six-decimal amounts, compare USDC values, encode ERC-20 transfer, approval, and transferFrom calls, and decode USDC Transfer event logs without floating-point arithmetic.
 
 ## Requirements
 
@@ -35,7 +35,11 @@ import {
   isBaseNetwork,
 } from "./src/networks.js";
 import { parseUsdc, formatUsdc, compareUsdcAmounts } from "./src/usdc.js";
-import { encodeUsdcApproveData, encodeUsdcTransferData } from "./src/erc20.js";
+import {
+  encodeUsdcApproveData,
+  encodeUsdcTransferData,
+  encodeUsdcTransferFromData,
+} from "./src/erc20.js";
 import { decodeUsdcTransferLog } from "./src/erc20-events.js";
 
 const network = getBaseNetwork("eip155:84532");
@@ -78,6 +82,14 @@ const approval = encodeUsdcApproveData(
 );
 console.log(approval.slice(0, 10)); // "0x095ea7b3" (approve selector)
 
+// Encode a transferFrom call after the token owner has approved the caller.
+const delegatedTransfer = encodeUsdcTransferFromData(
+  "0x3333333333333333333333333333333333333333",
+  "0x1111111111111111111111111111111111111111",
+  "1.25",
+);
+console.log(delegatedTransfer.slice(0, 10)); // "0x23b872dd" (transferFrom selector)
+
 // Decode a Transfer log obtained from a transaction receipt.
 const transfer = decodeUsdcTransferLog({
   address: network.usdc,
@@ -119,7 +131,7 @@ Builds a Basescan URL for a 32-byte transaction hash or 20-byte EVM address. The
 
 ### `getBaseUsdcAddress(network)`
 
-Returns the official USDC contract address for Base Mainnet or Base Sepolia. It accepts the same network aliases as `getBaseNetwork`.
+Returns the official USDC contract address for Base Mainnet or Base Sepolia. It accepts the same aliases as `getBaseNetwork`.
 
 ### `isBaseUsdcAddress(network, address)`
 
@@ -145,6 +157,10 @@ Returns ABI-encoded calldata for the ERC-20 `transfer(address,uint256)` function
 
 Returns ABI-encoded calldata for the ERC-20 `approve(address,uint256)` function using USDC's six-decimal amount format. It validates the spender address and uint256 amount range. The output only encodes an allowance request; it does not choose a token contract, sign, or broadcast a transaction. Review the spender and allowance amount carefully before asking a wallet to sign. Prefer the smallest practical allowance and revoke unused approvals when appropriate.
 
+### `encodeUsdcTransferFromData(owner, recipient, amount)`
+
+Returns ABI-encoded calldata for the ERC-20 `transferFrom(address,address,uint256)` function using USDC's six-decimal amount format. It validates both 20-byte addresses and the uint256 amount range. The token owner must have granted the caller sufficient allowance for the transfer. This helper only encodes transaction input data; it does not check allowance, choose a token contract, sign, or broadcast a transaction. Verify the network, USDC contract, owner, recipient, and allowance before signing.
+
 ### `decodeUsdcTransferLog(log)`
 
 Decodes an ERC-20 `Transfer(address,address,uint256)` event log into the normalized contract address, sender, recipient, atomic USDC amount, and human-readable six-decimal amount. It validates the event signature, indexed address topics, and 32-byte amount data. Verify the log's contract address against the official USDC address for the selected Base network before trusting the result; this helper does not fetch receipts or verify transaction finality.
@@ -153,7 +169,9 @@ Decodes an ERC-20 `Transfer(address,address,uint256)` event log into the normali
 
 - The RPC URL helper only resolves configuration; it does not make RPC requests, sign transactions, or move funds.
 - The wallet helper only constructs EIP-3085 parameters; applications must still ask the user to approve wallet network changes.
-- The transfer and approval encoders only create calldata. They do not verify the token contract, select a network, sign, or send a transaction.\n- ERC-20 approvals grant a spender permission to move tokens up to the approved amount. Verify the spender and avoid unlimited allowances unless the use case explicitly requires them.
+- The transfer, approval, and transferFrom encoders only create calldata. They do not verify the token contract, select a network, sign, or send a transaction.
+- ERC-20 approvals grant a spender permission to move tokens up to the approved amount. Verify the spender and avoid unlimited allowances unless the use case explicitly requires them.
+- The transferFrom encoder does not check allowance; the token contract enforces allowance when the transaction executes.
 - The event decoder only parses a supplied log. Applications must verify the emitting contract, transaction receipt status, and required confirmation/finality policy before treating a payment as settled.
 - USDC comparison is an exact local calculation only; integrations must still enforce limits at the wallet or signing boundary.
 - Public RPC endpoints may have rate limits. Use a provider endpoint for production workloads and keep provider credentials in environment variables.
