@@ -3,10 +3,12 @@ import assert from "node:assert/strict";
 import {
   encodeUsdcApproveData,
   encodeUsdcTransferData,
+  encodeUsdcTransferFromData,
 } from "../src/erc20.js";
 
 const recipient = "0x1111111111111111111111111111111111111111";
 const spender = "0x2222222222222222222222222222222222222222";
+const owner = "0x3333333333333333333333333333333333333333";
 
 test("encodes the ERC-20 transfer selector and ABI-padded recipient", () => {
   const data = encodeUsdcTransferData(recipient, "1");
@@ -72,4 +74,38 @@ test("rejects invalid approval spenders and malformed USDC amounts", () => {
 test("rejects approval values that exceed uint256", () => {
   const tooLarge = "1" + "0".repeat(72);
   assert.throws(() => encodeUsdcApproveData(spender, tooLarge), /uint256 limit/);
+});
+
+test("encodes transferFrom selector and both ABI-padded addresses", () => {
+  const data = encodeUsdcTransferFromData(owner, recipient, "1");
+  assert.equal(data.slice(0, 10), "0x23b872dd");
+  assert.equal(data.slice(10, 74), owner.slice(2).padStart(64, "0"));
+  assert.equal(data.slice(74, 138), recipient.slice(2).padStart(64, "0"));
+  assert.equal(data.length, 2 + 8 + 64 * 3);
+});
+
+test("encodes transferFrom USDC amounts exactly, including one micro-USDC", () => {
+  const data = encodeUsdcTransferFromData(owner, recipient, "0.000001");
+  assert.equal(BigInt("0x" + data.slice(-64)), 1n);
+  assert.equal(BigInt("0x" + encodeUsdcTransferFromData(owner, recipient, "1.25").slice(-64)), 1250000n);
+});
+
+test("normalizes owner and recipient casing in transferFrom calldata", () => {
+  const mixedOwner = "0xAaAaAaAaAaAaAaAaAaAaAaAaAaAaAaAaAaAaAaAa";
+  const mixedRecipient = "0xbBbBBBBbbBBBbbbBbbBbbbbBBbBbbbbBbBbbBBbB";
+  const data = encodeUsdcTransferFromData(mixedOwner, mixedRecipient, "2");
+  assert.equal(data.slice(10, 74), mixedOwner.slice(2).toLowerCase().padStart(64, "0"));
+  assert.equal(data.slice(74, 138), mixedRecipient.slice(2).toLowerCase().padStart(64, "0"));
+});
+
+test("rejects invalid transferFrom addresses and malformed USDC amounts", () => {
+  assert.throws(() => encodeUsdcTransferFromData("0x1234", recipient, "1"), /Owner.*20-byte/);
+  assert.throws(() => encodeUsdcTransferFromData(owner, null, "1"), /Recipient.*20-byte/);
+  assert.throws(() => encodeUsdcTransferFromData(owner, recipient, "-1"));
+  assert.throws(() => encodeUsdcTransferFromData(owner, recipient, "1.0000001"));
+});
+
+test("rejects transferFrom values that exceed uint256", () => {
+  const tooLarge = "1" + "0".repeat(72);
+  assert.throws(() => encodeUsdcTransferFromData(owner, recipient, tooLarge), /uint256 limit/);
 });

@@ -2,6 +2,7 @@ import { parseUsdc } from "./usdc.js";
 
 const TRANSFER_SELECTOR = "a9059cbb";
 const APPROVE_SELECTOR = "095ea7b3";
+const TRANSFER_FROM_SELECTOR = "23b872dd";
 const UINT256_MAX = (1n << 256n) - 1n;
 
 function encodeAddress(address, label) {
@@ -37,4 +38,16 @@ export function encodeUsdcApproveData(spender, amount) {
   const encodedSpender = encodeAddress(spender, "Spender");
   const atomicAmount = parseUsdc(amount);
   return `0x${APPROVE_SELECTOR}${encodedSpender}${encodeUint256(atomicAmount)}`;
+}
+
+/**
+ * Encode ERC-20 transferFrom(address,address,uint256) calldata for a six-decimal USDC amount.
+ * The caller must have sufficient allowance from the token owner.
+ * This only encodes data; it does not select a token contract, sign, or send a transaction.
+ */
+export function encodeUsdcTransferFromData(owner, recipient, amount) {
+  const encodedOwner = encodeAddress(owner, "Owner");
+  const encodedRecipient = encodeAddress(recipient, "Recipient");
+  const atomicAmount = parseUsdc(amount);
+  return `0x${TRANSFER_FROM_SELECTOR}${encodedOwner}${encodedRecipient}${encodeUint256(atomicAmount)}`;
 }
