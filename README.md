@@ -39,6 +39,7 @@ import {
   encodeUsdcApproveData,
   encodeUsdcTransferData,
   encodeUsdcTransferFromData,
+  encodeUsdcAllowanceCallData,
 } from "./src/erc20.js";
 import { decodeUsdcTransferLog } from "./src/erc20-events.js";
 
@@ -89,6 +90,13 @@ const delegatedTransfer = encodeUsdcTransferFromData(
   "1.25",
 );
 console.log(delegatedTransfer.slice(0, 10)); // "0x23b872dd" (transferFrom selector)
+ 
+// Encode read-only allowance(address,spender) call data for eth_call.
+const allowanceCall = encodeUsdcAllowanceCallData(
+  "0x3333333333333333333333333333333333333333",
+  "0x2222222222222222222222222222222222222222",
+);
+console.log(allowanceCall.slice(0, 10)); // "0xdd62ed3e" (allowance selector)
 
 // Decode a Transfer log obtained from a transaction receipt.
 const transfer = decodeUsdcTransferLog({
@@ -161,6 +169,10 @@ Returns ABI-encoded calldata for the ERC-20 `approve(address,uint256)` function 
 
 Returns ABI-encoded calldata for the ERC-20 `transferFrom(address,address,uint256)` function using USDC's six-decimal amount format. It validates both 20-byte addresses and the uint256 amount range. The token owner must have granted the caller sufficient allowance for the transfer. This helper only encodes transaction input data; it does not check allowance, choose a token contract, sign, or broadcast a transaction. Verify the network, USDC contract, owner, recipient, and allowance before signing.
 
+### `encodeUsdcAllowanceCallData(owner, spender)`
+
+Returns ABI-encoded calldata for the ERC-20 `allowance(address,address)` view function. Use the result as the `data` field in an `eth_call` to the verified USDC contract, then decode the returned 32-byte uint256 allowance. This helper validates and normalizes both addresses but does not make an RPC request, verify the token contract, or interpret the returned value.
+
 ### `decodeUsdcTransferLog(log)`
 
 Decodes an ERC-20 `Transfer(address,address,uint256)` event log into the normalized contract address, sender, recipient, atomic USDC amount, and human-readable six-decimal amount. It validates the event signature, indexed address topics, and 32-byte amount data. Verify the log's contract address against the official USDC address for the selected Base network before trusting the result; this helper does not fetch receipts or verify transaction finality.
@@ -172,6 +184,7 @@ Decodes an ERC-20 `Transfer(address,address,uint256)` event log into the normali
 - The transfer, approval, and transferFrom encoders only create calldata. They do not verify the token contract, select a network, sign, or send a transaction.
 - ERC-20 approvals grant a spender permission to move tokens up to the approved amount. Verify the spender and avoid unlimited allowances unless the use case explicitly requires them.
 - The transferFrom encoder does not check allowance; the token contract enforces allowance when the transaction executes.
+- The allowance calldata helper only builds an `eth_call` request payload. Verify the USDC contract and decode the RPC response before using it in payment decisions.
 - The event decoder only parses a supplied log. Applications must verify the emitting contract, transaction receipt status, and required confirmation/finality policy before treating a payment as settled.
 - USDC comparison is an exact local calculation only; integrations must still enforce limits at the wallet or signing boundary.
 - Public RPC endpoints may have rate limits. Use a provider endpoint for production workloads and keep provider credentials in environment variables.
