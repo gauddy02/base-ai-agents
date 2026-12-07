@@ -5,6 +5,8 @@ import {
   getExplorerUrl,
   getBaseWalletAddChainParams,
   isBaseNetwork,
+  getBaseUsdcAddress,
+  isBaseUsdcAddress,
 } from "../src/networks.js";
 
 test("resolves Base Mainnet aliases", () => {
@@ -80,4 +82,22 @@ test("wallet parameters reject unsupported networks and unsafe RPC overrides", (
   assert.throws(() => getBaseWalletAddChainParams("base", {
     BASE_MAINNET_RPC_URL: "javascript:alert(1)",
   }), /HTTP\(S\)/);
+});
+
+
+test("returns the configured USDC address for each Base network", () => {
+  assert.equal(getBaseUsdcAddress("base"), "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913");
+  assert.equal(getBaseUsdcAddress("sepolia"), "0x036CbD53842c5426634e7929541eC2318f3dCF7e");
+});
+
+test("matches official Base USDC addresses case-insensitively", () => {
+  const mainnetUsdc = getBaseUsdcAddress("base");
+  const sepoliaUsdc = getBaseUsdcAddress("sepolia");
+  assert.equal(isBaseUsdcAddress("base", mainnetUsdc), true);
+  assert.equal(isBaseUsdcAddress("base", mainnetUsdc.toLowerCase()), true);
+  assert.equal(isBaseUsdcAddress("sepolia", sepoliaUsdc.toUpperCase().replace("0X", "0x")), true);
+  assert.equal(isBaseUsdcAddress("base", sepoliaUsdc), false);
+  assert.equal(isBaseUsdcAddress("ethereum", mainnetUsdc), false);
+  assert.equal(isBaseUsdcAddress("base", "0x1234"), false);
+  assert.equal(isBaseUsdcAddress("base", null), false);
 });
