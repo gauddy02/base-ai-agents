@@ -120,3 +120,24 @@ export function getBaseWalletAddChainParams(network, env = {}) {
     blockExplorerUrls: [metadata.explorerUrl],
   };
 }
+
+
+/** Return the configured USDC contract address for a supported Base network. */
+export function getBaseUsdcAddress(network) {
+  return getBaseNetwork(network).usdc;
+}
+
+/**
+ * Check whether an address matches the configured USDC contract for a Base network.
+ * This validates address format and identity only; it does not verify onchain code.
+ */
+export function isBaseUsdcAddress(network, address) {
+  if (typeof address !== "string" || !/^0x[a-fA-F0-9]{40}$/.test(address)) {
+    return false;
+  }
+  try {
+    return getBaseUsdcAddress(network).toLowerCase() === address.toLowerCase();
+  } catch {
+    return false;
+  }
+}
