@@ -15,7 +15,7 @@ export function parseUsdc(amount) {
     throw new Error("Unsafe numeric USDC amount; pass the exact value as a string");
   }
   const value = String(amount);
-  if (!/^(0|[1-9][0-9]*)(\\.[0-9]{1,6})?$/.test(value)) {
+  if (!/^(0|[1-9][0-9]*)(\.[0-9]{1,6})?$/.test(value)) {
     throw new Error("USDC amount must be non-negative with at most 6 decimals");
   }
   const [whole, fraction = ""] = value.split(".");
