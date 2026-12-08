@@ -10,7 +10,7 @@ test("converts whole and fractional USDC amounts exactly", () => {
 
 test("round-trips USDC atomic units without floating point", () => {
   for (const value of ["0", "0.000001", "1", "1.2", "1000000.000001"]) {
-    assert.equal(formatUsdc(parseUsdc(value)), value.replace(/\\.0+$/, ""));
+    assert.equal(formatUsdc(parseUsdc(value)), value.replace(/\.0+$/, ""));
   }
 });
 
