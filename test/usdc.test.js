@@ -14,6 +14,19 @@ test("round-trips USDC atomic units without floating point", () => {
   }
 });
 
+test("accepts safe numeric inputs and rejects unsafe numeric magnitudes", () => {
+  assert.equal(parseUsdc(1.25), 1250000n);
+  assert.equal(parseUsdc(Number.MAX_SAFE_INTEGER), BigInt(Number.MAX_SAFE_INTEGER) * 1000000n);
+  assert.throws(
+    () => parseUsdc(Number.MAX_SAFE_INTEGER + 1),
+    /Unsafe numeric USDC amount/,
+  );
+  assert.throws(
+    () => parseUsdc(1e20),
+    /Unsafe numeric USDC amount/,
+  );
+});
+
 test("accepts integer strings and bigints when formatting", () => {
   assert.equal(formatUsdc("1000000"), "1");
   assert.equal(formatUsdc(250000n), "0.25");
