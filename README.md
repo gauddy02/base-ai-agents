@@ -90,7 +90,7 @@ const delegatedTransfer = encodeUsdcTransferFromData(
   "1.25",
 );
 console.log(delegatedTransfer.slice(0, 10)); // "0x23b872dd" (transferFrom selector)
- 
+
 // Encode read-only allowance(address,spender) call data for eth_call.
 const allowanceCall = encodeUsdcAllowanceCallData(
   "0x3333333333333333333333333333333333333333",
@@ -147,7 +147,7 @@ Returns `true` when a valid 20-byte EVM address matches the official USDC contra
 
 ### `parseUsdc(amount)`
 
-Converts a non-negative decimal amount with up to six fractional digits into a `BigInt` atomic-unit value. Pass amounts as strings to preserve the exact input.
+Converts a non-negative decimal amount with up to six fractional digits into a `BigInt` atomic-unit value. Pass decimal strings to preserve the exact input. Numeric inputs whose absolute value exceeds `Number.MAX_SAFE_INTEGER` are rejected because JavaScript may already have rounded them before conversion.
 
 ### `formatUsdc(atomicAmount)`
 
