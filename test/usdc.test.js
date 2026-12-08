@@ -10,8 +10,21 @@ test("converts whole and fractional USDC amounts exactly", () => {
 
 test("round-trips USDC atomic units without floating point", () => {
   for (const value of ["0", "0.000001", "1", "1.2", "1000000.000001"]) {
-    assert.equal(formatUsdc(parseUsdc(value)), value.replace(/\\.0+$/, ""));
+    assert.equal(formatUsdc(parseUsdc(value)), value.replace(/\.0+$/, ""));
   }
+});
+
+test("accepts safe numeric inputs and rejects unsafe numeric magnitudes", () => {
+  assert.equal(parseUsdc(1.25), 1250000n);
+  assert.equal(parseUsdc(Number.MAX_SAFE_INTEGER), BigInt(Number.MAX_SAFE_INTEGER) * 1000000n);
+  assert.throws(
+    () => parseUsdc(Number.MAX_SAFE_INTEGER + 1),
+    /Unsafe numeric USDC amount/,
+  );
+  assert.throws(
+    () => parseUsdc(1e20),
+    /Unsafe numeric USDC amount/,
+  );
 });
 
 test("accepts integer strings and bigints when formatting", () => {

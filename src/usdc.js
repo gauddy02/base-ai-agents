@@ -4,13 +4,18 @@ const UNIT = 10n ** BigInt(DECIMALS);
 /**
  * Convert a human-readable USDC amount to atomic units without floating point.
  * Accepts at most six decimal places and rejects negative values.
+ * Numeric inputs beyond Number.MAX_SAFE_INTEGER are rejected; use strings
+ * whenever exact decimal input matters.
  */
 export function parseUsdc(amount) {
   if (typeof amount !== "string" && typeof amount !== "number") {
     throw new TypeError("USDC amount must be a string or number");
   }
+  if (typeof amount === "number" && Math.abs(amount) > Number.MAX_SAFE_INTEGER) {
+    throw new Error("Unsafe numeric USDC amount; pass the exact value as a string");
+  }
   const value = String(amount);
-  if (!/^(0|[1-9][0-9]*)(\\.[0-9]{1,6})?$/.test(value)) {
+  if (!/^(0|[1-9][0-9]*)(\.[0-9]{1,6})?$/.test(value)) {
     throw new Error("USDC amount must be non-negative with at most 6 decimals");
   }
   const [whole, fraction = ""] = value.split(".");
