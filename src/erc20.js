@@ -4,6 +4,7 @@ const TRANSFER_SELECTOR = "a9059cbb";
 const APPROVE_SELECTOR = "095ea7b3";
 const TRANSFER_FROM_SELECTOR = "23b872dd";
 const ALLOWANCE_SELECTOR = "dd62ed3e";
+const BALANCE_OF_SELECTOR = "70a08231";
 const UINT256_MAX = (1n << 256n) - 1n;
 
 function encodeAddress(address, label) {
@@ -61,4 +62,13 @@ export function encodeUsdcAllowanceCallData(owner, spender) {
   const encodedOwner = encodeAddress(owner, "Owner");
   const encodedSpender = encodeAddress(spender, "Spender");
   return `0x${ALLOWANCE_SELECTOR}${encodedOwner}${encodedSpender}`;
+}
+
+/**
+ * Encode ERC-20 balanceOf(address) calldata for an eth_call.
+ * The returned data is read-only call input; it does not perform an RPC request.
+ */
+export function encodeUsdcBalanceOfCallData(account) {
+  const encodedAccount = encodeAddress(account, "Account");
+  return `0x${BALANCE_OF_SELECTOR}${encodedAccount}`;
 }
