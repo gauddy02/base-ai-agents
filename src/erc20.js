@@ -1,4 +1,4 @@
-import { parseUsdc } from "./usdc.js";
+import { formatUsdc, parseUsdc } from "./usdc.js";
 
 const TRANSFER_SELECTOR = "a9059cbb";
 const APPROVE_SELECTOR = "095ea7b3";
@@ -71,4 +71,22 @@ export function encodeUsdcAllowanceCallData(owner, spender) {
 export function encodeUsdcBalanceOfCallData(account) {
   const encodedAccount = encodeAddress(account, "Account");
   return `0x${BALANCE_OF_SELECTOR}${encodedAccount}`;
+}
+
+/**
+ * Decode the 32-byte uint256 result returned by an ERC-20 balanceOf eth_call.
+ * Returns the exact atomic-unit balance and a six-decimal USDC string.
+ * This validates ABI result shape only; callers must verify the token contract,
+ * network, and RPC response before using the balance in payment decisions.
+ */
+export function decodeUsdcBalanceOfResult(result) {
+  if (typeof result !== "string" || !/^0x[a-fA-F0-9]{64}$/.test(result)) {
+    throw new Error("USDC balanceOf result must be a 32-byte hex uint256");
+  }
+
+  const amountAtomic = BigInt(result);
+  return {
+    amountAtomic,
+    amount: formatUsdc(amountAtomic),
+  };
 }
