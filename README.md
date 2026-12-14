@@ -173,6 +173,10 @@ Returns ABI-encoded calldata for the ERC-20 `transferFrom(address,address,uint25
 
 Returns ABI-encoded calldata for the ERC-20 `allowance(address,address)` view function. Use the result as the `data` field in an `eth_call` to the verified USDC contract, then decode the returned 32-byte uint256 allowance. This helper validates and normalizes both addresses but does not make an RPC request, verify the token contract, or interpret the returned value.
 
+### `decodeUsdcAllowanceResult(result)`
+
+Decodes the 32-byte uint256 returned by an `eth_call` using the allowance calldata helper. Returns the exact atomic-unit allowance as a `BigInt` and a human-readable six-decimal USDC string. It validates ABI result shape only; verify the network, USDC contract, and RPC response before using the allowance in payment decisions.
+
 ### `decodeUsdcTransferLog(log)`
 
 Decodes an ERC-20 `Transfer(address,address,uint256)` event log into the normalized contract address, sender, recipient, atomic USDC amount, and human-readable six-decimal amount. It validates the event signature, indexed address topics, and 32-byte amount data. Verify the log's contract address against the official USDC address for the selected Base network before trusting the result; this helper does not fetch receipts or verify transaction finality.
