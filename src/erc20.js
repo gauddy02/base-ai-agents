@@ -90,3 +90,22 @@ export function decodeUsdcBalanceOfResult(result) {
     amount: formatUsdc(amountAtomic),
   };
 }
+
+
+/**
+ * Decode the 32-byte uint256 result returned by an ERC-20 allowance eth_call.
+ * Returns the exact atomic-unit allowance and a six-decimal USDC string.
+ * This validates ABI result shape only; callers must verify the token contract,
+ * network, and RPC response before using the allowance in payment decisions.
+ */
+export function decodeUsdcAllowanceResult(result) {
+  if (typeof result !== "string" || !/^0x[a-fA-F0-9]{64}$/.test(result)) {
+    throw new Error("USDC allowance result must be a 32-byte hex uint256");
+  }
+
+  const amountAtomic = BigInt(result);
+  return {
+    amountAtomic,
+    amount: formatUsdc(amountAtomic),
+  };
+}
