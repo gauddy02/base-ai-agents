@@ -196,6 +196,25 @@ Decodes an ERC-20 `Transfer(address,address,uint256)` event log into the normali
 - Use Base Sepolia while developing and verify network/token configuration before mainnet use.
 - Treat values returned by external APIs as untrusted input.
 
+### `matchUsdcPayment(receipt, expected)`
+
+Matches one exact expected USDC payment in the decoded result returned by `decodeUsdcTransferReceipt()`. Provide the expected recipient (`to`), exact decimal USDC amount (`amount`), and optionally the expected sender (`from`). It verifies the decoded receipt's network/token pairing and requires exactly one matching transfer; missing or duplicate matches are rejected.
+
+```js
+import { decodeUsdcTransferReceipt } from "./src/erc20-receipts.js";
+import { matchUsdcPayment } from "./src/usdc-payment.js";
+
+const decoded = decodeUsdcTransferReceipt(receipt, "base-sepolia");
+const payment = matchUsdcPayment(decoded, {
+  from: "0x1111111111111111111111111111111111111111",
+  to: "0x2222222222222222222222222222222222222222",
+  amount: "1.25",
+});
+console.log(payment.transfer.amount); // "1.25"
+```
+
+This is a local matching check over a supplied decoded receipt. It does not fetch or verify the receipt, establish block finality, or replace application-specific payment authorization. Verify transaction inclusion/finality and the expected payment details before crediting an account or fulfilling an order.
+
 ## Network references
 
 - [Base network information](https://docs.base.org/base-chain/network-information)
