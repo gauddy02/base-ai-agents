@@ -196,6 +196,23 @@ Decodes an ERC-20 `Transfer(address,address,uint256)` event log into the normali
 - Use Base Sepolia while developing and verify network/token configuration before mainnet use.
 - Treat values returned by external APIs as untrusted input.
 
+### `decodeUsdcTransferReceipt(receipt, network)`
+
+Decodes USDC `Transfer` events from a successful transaction receipt on Base Mainnet or Base Sepolia. The network argument selects the expected USDC contract; logs from other contracts are ignored. The result includes the normalized transaction hash, canonical network, USDC contract address, and decoded transfers.
+
+This helper only validates the supplied receipt status and parses matching logs. It does not fetch the receipt, verify block inclusion or finality, or check an application's expected sender, recipient, or amount. Verify those conditions and your confirmation/finality policy before treating a payment as settled.
+
+Example:
+
+```js
+import { decodeUsdcTransferReceipt } from "./src/erc20-receipts.js";
+
+const payment = decodeUsdcTransferReceipt(receipt, "base-sepolia");
+for (const transfer of payment.transfers) {
+  console.log(transfer.from, transfer.to, transfer.amount);
+}
+```
+
 ## Network references
 
 - [Base network information](https://docs.base.org/base-chain/network-information)
