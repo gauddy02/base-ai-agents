@@ -222,3 +222,18 @@ This is a local matching check over a supplied decoded receipt. It does not fetc
 - [Base Mainnet explorer](https://basescan.org/)
 - [Base Sepolia explorer](https://sepolia.basescan.org/)
 - [Circle USDC contract addresses](https://developers.circle.com/stablecoins/usdc-contract-addresses)
+
+
+### `parseEther(amount)` and `formatEther(wei)`
+
+Convert native ETH values to and from wei using exact `BigInt` arithmetic. `parseEther` accepts a non-negative decimal string with up to 18 fractional digits and returns wei as a `BigInt`. It rejects JavaScript numbers to avoid floating-point precision loss. `formatEther` accepts a non-negative wei `BigInt` or integer string and returns a trimmed decimal ETH string.
+
+```js
+import { parseEther, formatEther } from "./src/ether.js";
+
+const gasBudget = parseEther("0.0025");
+console.log(gasBudget); // 2500000000000000n
+console.log(formatEther(gasBudget)); // "0.0025"
+```
+
+These helpers only convert units locally. They do not estimate gas, query Base RPC, sign transactions, or submit transactions.
