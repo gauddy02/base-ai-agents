@@ -237,3 +237,23 @@ console.log(formatEther(gasBudget)); // "0.0025"
 ```
 
 These helpers only convert units locally. They do not estimate gas, query Base RPC, sign transactions, or submit transactions.
+
+
+### `calculateBaseTransactionBudget(options)`
+
+Calculate an EIP-1559 transaction's maximum execution-fee budget using exact `BigInt` arithmetic. Supply `gasLimit`, `maxFeePerGas`, and optionally `maxPriorityFeePerGas` and `valueWei` as non-negative integer strings or `BigInt` values. The helper returns the maximum execution fee (`gasLimit * maxFeePerGas`) and the maximum total including native ETH value.
+
+```js
+import { calculateBaseTransactionBudget } from "./src/gas-budget.js";
+
+const budget = calculateBaseTransactionBudget({
+  gasLimit: "21000",
+  maxFeePerGas: "3000000000",
+  maxPriorityFeePerGas: "1000000000",
+  valueWei: "100000000000000000",
+});
+console.log(budget.maxExecutionFeeWei); // 63000000000000n
+console.log(budget.maxTotalCostWei);    // 100630000000000000n
+```
+
+**Base fee caveat:** this is an execution-layer ceiling only. Base transactions may also incur an L1 data fee; this helper does not estimate or include that fee. Obtain the L1 data fee from an appropriate Base-aware estimator/RPC before deciding whether an account has sufficient funds. This function does not estimate gas, query RPC, sign, or submit transactions.
