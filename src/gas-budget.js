@@ -1,12 +1,12 @@
 function toNonNegativeBigInt(value, name) {
   if (typeof value === "bigint") {
-    if (value < 0n) throw new RangeError(`${name} must be non-negative`);
+    if (value < 0n) throw new RangeError(\`\${name} must be non-negative\`);
     return value;
   }
-  if (typeof value === "string" && /^(0|[1-9]\\d*)$/.test(value)) {
+  if (typeof value === "string" && /^(0|[1-9]\d*)$/.test(value)) {
     return BigInt(value);
   }
-  throw new TypeError(`${name} must be a non-negative integer string or BigInt`);
+  throw new TypeError(\`\${name} must be a non-negative integer string or BigInt\`);
 }
 
 /**
