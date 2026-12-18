@@ -257,3 +257,23 @@ console.log(budget.maxTotalCostWei);    // 100630000000000000n
 ```
 
 **Base fee caveat:** this is an execution-layer ceiling only. Base transactions may also incur an L1 data fee; this helper does not estimate or include that fee. Obtain the L1 data fee from an appropriate Base-aware estimator/RPC before deciding whether an account has sufficient funds. This function does not estimate gas, query RPC, sign, or submit transactions.
+
+
+### `calculateBaseReceiptFees(receipt)`
+
+Calculate the actual execution fee reported by a Base transaction receipt using `gasUsed * effectiveGasPrice`. If the receipt includes Base's `l1Fee` field, the helper adds it and returns `totalFeeWei`. If `l1Fee` is absent, `totalFeeWei` is `null` rather than incorrectly treating the unknown L1 data fee as zero. Receipt quantities may be canonical hexadecimal RPC quantities, decimal integer strings, or `BigInt` values.
+
+```js
+import { calculateBaseReceiptFees } from "./src/transaction-fees.js";
+
+const fees = calculateBaseReceiptFees({
+  gasUsed: "0x5208",
+  effectiveGasPrice: "0x3b9aca00",
+  l1Fee: "0x989680",
+});
+console.log(fees.executionFeeWei); // 21000000000000n
+console.log(fees.l1FeeWei);        // 10000000n
+console.log(fees.totalFeeWei);     // 21000010000000n
+```
+
+This helper only calculates fees from a caller-supplied receipt. It does not fetch or authenticate the receipt, estimate future fees, or establish transaction finality. Treat a missing L1 fee as unknown and obtain a trusted Base receipt before using the result for accounting.
