@@ -277,3 +277,18 @@ console.log(fees.totalFeeWei);     // 21000010000000n
 ```
 
 This helper only calculates fees from a caller-supplied receipt. It does not fetch or authenticate the receipt, estimate future fees, or establish transaction finality. Treat a missing L1 fee as unknown and obtain a trusted Base receipt before using the result for accounting.
+
+
+### `verifyBaseRpcChainId(network, chainId)`
+
+Check that the `eth_chainId` value returned by an RPC endpoint matches the Base network your application expects. Accepts canonical hexadecimal JSON-RPC quantities (such as `"0x2105"`), decimal integer strings, safe integer numbers, or non-negative `BigInt` values. Returns normalized network metadata on success and throws on a mismatch or malformed value.
+
+```js
+import { verifyBaseRpcChainId } from "./src/rpc-chain-id.js";
+
+// Call this with the chain ID returned by your configured RPC endpoint.
+const network = verifyBaseRpcChainId("base", "0x2105");
+console.log(network.caip2); // "eip155:8453"
+```
+
+This is a chain-identity check, not RPC-provider authentication. Applications should still use a trusted HTTPS endpoint, handle RPC errors, and verify transaction/contract data independently.
