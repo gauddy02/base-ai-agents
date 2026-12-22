@@ -292,3 +292,21 @@ console.log(network.caip2); // "eip155:8453"
 ```
 
 This is a chain-identity check, not RPC-provider authentication. Applications should still use a trusted HTTPS endpoint, handle RPC errors, and verify transaction/contract data independently.
+
+
+### `summarizeBaseFeeHistory(history)`
+
+Summarize a caller-supplied Ethereum JSON-RPC `eth_feeHistory` response. It reports the block count, latest/minimum/maximum base fee in exact wei (`BigInt`), and average gas-used ratio. Base fee quantities must be canonical hexadecimal RPC values; gas-use ratios must be finite numbers from 0 to 1.
+
+```js
+import { summarizeBaseFeeHistory } from "./src/fee-history.js";
+
+const summary = summarizeBaseFeeHistory({
+  baseFeePerGas: ["0x64", "0xc8", "0x96"],
+  gasUsedRatio: [0.5, 0.75],
+});
+console.log(summary.latestBaseFeeWei); // 150n
+console.log(summary.averageGasUsedRatio); // 0.625
+```
+
+This helper only summarizes supplied fee-history data. It does not query an RPC, forecast future fees, or include Base L1 data fees in a transaction cost estimate.
