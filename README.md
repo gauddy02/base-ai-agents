@@ -310,3 +310,21 @@ console.log(summary.averageGasUsedRatio); // 0.625
 ```
 
 This helper only summarizes supplied fee-history data. It does not query an RPC, forecast future fees, or include Base L1 data fees in a transaction cost estimate.
+
+
+### `calculateBaseEffectiveGasPrice(options)`
+
+Calculate the EIP-1559 effective gas price from a supplied Base base fee, `maxFeePerGas`, and optional `maxPriorityFeePerGas`. Uses exact `BigInt` arithmetic and caps the effective priority fee when the max-fee ceiling leaves less room than the requested tip.
+
+```js
+import { calculateBaseEffectiveGasPrice } from "./src/effective-gas-price.js";
+
+const quote = calculateBaseEffectiveGasPrice({
+  baseFeePerGas: "1000000000",
+  maxFeePerGas: "3000000000",
+  maxPriorityFeePerGas: "500000000",
+});
+console.log(quote.effectiveGasPriceWei); // 1500000000n
+```
+
+Throws if the max fee is below the supplied base fee or the priority fee exceeds the max fee. This is a local calculation only: it does not query an RPC, guarantee transaction inclusion, or include Base's separate L1 data fee.
