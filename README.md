@@ -328,3 +328,22 @@ console.log(quote.effectiveGasPriceWei); // 1500000000n
 ```
 
 Throws if the max fee is below the supplied base fee or the priority fee exceeds the max fee. This is a local calculation only: it does not query an RPC, guarantee transaction inclusion, or include Base's separate L1 data fee.
+
+
+### `calculateBaseReplacementFees(options)`
+
+Calculate bumped EIP-1559 `maxFeePerGas` and `maxPriorityFeePerGas` values for a replacement transaction. The default bump is 10%; provide `bumpPercent` to choose another positive whole-number percentage. Results use exact `BigInt` arithmetic and round fractional wei upward so the requested bump is not undercut.
+
+```js
+import { calculateBaseReplacementFees } from "./src/replacement-fees.js";
+
+const fees = calculateBaseReplacementFees({
+  previousMaxFeePerGas: "3000000000",
+  previousMaxPriorityFeePerGas: "1000000000",
+  bumpPercent: 15,
+});
+console.log(fees.maxFeePerGas); // 3450000000n
+console.log(fees.maxPriorityFeePerGas); // 1150000000n
+```
+
+This helper only calculates suggested fee caps from caller-supplied values. It does not inspect pending transactions, account for the current Base base fee or L1 data fee, submit a replacement, or guarantee that a node will accept it. Check the latest network conditions and wallet/provider replacement rules before submitting.
