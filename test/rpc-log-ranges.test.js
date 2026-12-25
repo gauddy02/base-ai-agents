@@ -13,8 +13,7 @@ test("splits an inclusive block interval into bounded hexadecimal ranges", () =>
 test("accepts decimal, hexadecimal, and BigInt block quantities", () => {
   assert.deepEqual(planBaseLogQueryRanges("0x10", 18n, 4), [
     { fromBlock: "0x10", toBlock: "0x12" },
-    { fromBlock: "0x13", toBlock: "0x12" },
-  ].slice(0, 1).concat([{ fromBlock: "0x13", toBlock: "0x12" }]).slice(0, 1));
+  ]);
 });
 
 test("returns one range when the interval fits the configured maximum", () => {
