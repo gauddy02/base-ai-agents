@@ -347,3 +347,21 @@ console.log(fees.maxPriorityFeePerGas); // 1150000000n
 ```
 
 This helper only calculates suggested fee caps from caller-supplied values. It does not inspect pending transactions, account for the current Base base fee or L1 data fee, submit a replacement, or guarantee that a node will accept it. Check the latest network conditions and wallet/provider replacement rules before submitting.
+
+
+### `planBaseLogQueryRanges(fromBlock, toBlock, maxBlockRange = 2000)`
+
+Split an inclusive block interval into bounded hexadecimal `fromBlock`/`toBlock` pairs for sequential `eth_getLogs` requests. This helps event-monitoring agents avoid oversized block-range queries while preserving complete coverage of the requested interval. Block inputs may be canonical decimal or hexadecimal strings, non-negative `BigInt` values, or non-negative safe integers.
+
+```js
+import { planBaseLogQueryRanges } from "./src/rpc-log-ranges.js";
+
+const ranges = planBaseLogQueryRanges("1000", "5500", 2000);
+// [
+//   { fromBlock: "0x3e8", toBlock: "0xbbf" },
+//   { fromBlock: "0xbc0", toBlock: "0x1397" },
+//   { fromBlock: "0x1398", toBlock: "0x157c" },
+// ]
+```
+
+The helper only plans ranges; it does not make RPC requests, discover provider-specific limits, guarantee that a provider accepts a query, or verify returned logs. Tune `maxBlockRange` to the RPC provider and retry smaller ranges when required.
