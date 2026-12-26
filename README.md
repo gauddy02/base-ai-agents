@@ -365,3 +365,20 @@ const ranges = planBaseLogQueryRanges("1000", "5500", 2000);
 ```
 
 The helper only plans ranges; it does not make RPC requests, discover provider-specific limits, guarantee that a provider accepts a query, or verify returned logs. Tune `maxBlockRange` to the RPC provider and retry smaller ranges when required.
+
+
+### `buildBaseUsdcTransferLogFilter(network, options = {})`
+
+Build an `eth_getLogs` filter for ERC-20 `Transfer` events emitted by the configured Base USDC contract. Optionally provide `from` and/or `to` addresses to filter the indexed sender and recipient topics, plus `fromBlock` and `toBlock` bounds.
+
+```js
+import { buildBaseUsdcTransferLogFilter } from "./src/usdc-log-filter.js";
+
+const filter = buildBaseUsdcTransferLogFilter("base-sepolia", {
+  from: "0x1111111111111111111111111111111111111111",
+  toBlock: "latest",
+});
+// Pass filter as the second parameter to eth_getLogs.
+```
+
+This helper only constructs the filter. It does not make RPC requests, verify returned logs or receipts, establish finality, or prove that a transfer satisfies an application's payment requirements. Use a trusted Base RPC endpoint and independently validate results before acting on them.
