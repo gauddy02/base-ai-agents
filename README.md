@@ -382,3 +382,24 @@ const filter = buildBaseUsdcTransferLogFilter("base-sepolia", {
 ```
 
 This helper only constructs the filter. It does not make RPC requests, verify returned logs or receipts, establish finality, or prove that a transfer satisfies an application's payment requirements. Use a trusted Base RPC endpoint and independently validate results before acting on them.
+
+
+### `buildErc20TransferLogFilter(address, options = {})`
+
+Build a generic `eth_getLogs` filter for ERC-20 `Transfer` events from any token contract you supply. Unlike the Base USDC-specific helper above, this function accepts an explicit contract address, so agents can monitor other ERC-20 assets on Base or another EVM network. Optional `from` and `to` values filter indexed sender and recipient topics; optional block bounds are passed through.
+
+```js
+import { buildErc20TransferLogFilter } from "./src/erc20-log-filter.js";
+
+const filter = buildErc20TransferLogFilter(
+  "0x3333333333333333333333333333333333333333",
+  {
+    to: "0x2222222222222222222222222222222222222222",
+    fromBlock: "0x100",
+    toBlock: "latest",
+  },
+);
+// Pass filter as the second parameter to eth_getLogs.
+```
+
+The contract address is caller-supplied and is not verified against a token registry or onchain bytecode. This helper only builds a filter; it does not make RPC requests, validate returned logs, establish finality, or prove a payment. Verify the token contract and RPC results independently before acting on them.
