@@ -403,3 +403,21 @@ const filter = buildErc20TransferLogFilter(
 ```
 
 The contract address is caller-supplied and is not verified against a token registry or onchain bytecode. This helper only builds a filter; it does not make RPC requests, validate returned logs, establish finality, or prove a payment. Verify the token contract and RPC results independently before acting on them.
+
+
+### `getBaseUsdcWatchAssetParams(network)`
+
+Prepare the asset metadata for the EIP-747 `wallet_watchAsset` wallet request. It returns the configured USDC contract for Base Mainnet or Base Sepolia, with the six-decimal USDC metadata.
+
+```js
+import { getBaseUsdcWatchAssetParams } from "./src/usdc-watch-asset.js";
+
+const params = getBaseUsdcWatchAssetParams("base");
+// Request wallet approval with:
+// await window.ethereum.request({
+//   method: "wallet_watchAsset",
+//   params,
+// });
+```
+
+This helper only builds request parameters. The wallet controls whether the asset is added and should prompt the user for approval; the helper does not access a wallet or change wallet settings.
