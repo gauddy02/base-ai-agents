@@ -421,3 +421,20 @@ const params = getBaseUsdcWatchAssetParams("base");
 ```
 
 This helper only builds request parameters. The wallet controls whether the asset is added and should prompt the user for approval; the helper does not access a wallet or change wallet settings.
+
+
+### `classifyBaseRpcError(error)`
+
+Classify a caller-supplied RPC or transport error into a conservative retry hint. It recognizes transient HTTP statuses (including 429 rate limits), common network connection errors, and JSON-RPC error code `-32005` (limit exceeded). Standard JSON-RPC request errors and unknown errors are marked non-retryable.
+
+```js
+import { classifyBaseRpcError } from "./src/rpc-errors.js";
+
+const result = classifyBaseRpcError({ status: 429, message: "Rate limited" });
+if (result.retryable) {
+  // Apply your own bounded retry policy with exponential backoff.
+}
+console.log(result.kind); // "rate-limit"
+```
+
+The classifier does not retry requests, interpret provider-specific error messages, or guarantee that a retry will succeed. Treat its result as a hint, use bounded backoff, and avoid retrying non-idempotent operations unless your application can safely deduplicate them.
