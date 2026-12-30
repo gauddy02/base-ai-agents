@@ -438,3 +438,19 @@ console.log(result.kind); // "rate-limit"
 ```
 
 The classifier does not retry requests, interpret provider-specific error messages, or guarantee that a retry will succeed. Treat its result as a hint, use bounded backoff, and avoid retrying non-idempotent operations unless your application can safely deduplicate them.
+
+
+### `buildBaseFeeHistoryRequest(blockCount, newestBlock = "latest", rewardPercentiles = [])`
+
+Build a JSON-RPC 2.0 request payload for `eth_feeHistory`. The helper converts a positive block count to a canonical hexadecimal quantity, accepts supported block tags or non-negative block quantities, and validates that reward percentiles are finite, between 0 and 100, and in ascending order.
+
+```js
+import { buildBaseFeeHistoryRequest } from "./src/fee-history-request.js";
+
+const request = buildBaseFeeHistoryRequest(20, "latest", [10, 50, 90]);
+// Send this payload to your configured Base RPC endpoint.
+console.log(request.method); // "eth_feeHistory"
+console.log(request.params); // ["0x14", "latest", [10, 50, 90]]
+```
+
+This helper only builds the request object. It does not contact an RPC provider, validate the response, or estimate future fees. Provider support and limits may vary; handle RPC errors and validate returned fee-history data before using it.
