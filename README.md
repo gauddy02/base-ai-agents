@@ -454,3 +454,21 @@ console.log(request.params); // ["0x14", "latest", [10, 50, 90]]
 ```
 
 This helper only builds the request object. It does not contact an RPC provider, validate the response, or estimate future fees. Provider support and limits may vary; handle RPC errors and validate returned fee-history data before using it.
+
+
+### `buildBaseTransactionReceiptRequest(transactionHash, id = 1)`
+
+Build a JSON-RPC 2.0 request for `eth_getTransactionReceipt`. It validates a 32-byte hexadecimal transaction hash, normalizes its hex digits to lowercase, and accepts a non-empty string or safe-integer request ID.
+
+```js
+import { buildBaseTransactionReceiptRequest } from "./src/transaction-receipt-request.js";
+
+const request = buildBaseTransactionReceiptRequest(
+  "0x" + "a".repeat(64),
+  "payment-check-1",
+);
+// Send the request to your configured Base RPC endpoint.
+console.log(request.method); // "eth_getTransactionReceipt"
+```
+
+This helper only constructs the request payload. It does not contact an RPC provider, verify the returned receipt, establish finality, or confirm a payment. Validate the RPC response and apply your application's confirmation policy before acting on receipt data.
