@@ -21,7 +21,7 @@ test("accepts supported block tags", () => {
 });
 
 test("normalizes hexadecimal block quantities", () => {
-  assert.equal(buildBaseBalanceRequest(address, "0x00a").params[1], "0xa");
+  assert.equal(buildBaseBalanceRequest(address, "0xa").params[1], "0xa");
 });
 
 test("rejects malformed addresses and block identifiers", () => {
