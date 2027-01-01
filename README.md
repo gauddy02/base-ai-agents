@@ -472,3 +472,21 @@ console.log(request.method); // "eth_getTransactionReceipt"
 ```
 
 This helper only constructs the request payload. It does not contact an RPC provider, verify the returned receipt, establish finality, or confirm a payment. Validate the RPC response and apply your application's confirmation policy before acting on receipt data.
+
+### `buildBaseBalanceRequest(address, block = "latest", id = 1)`
+
+Build a JSON-RPC 2.0 request for `eth_getBalance`. It validates and lowercases a 20-byte address, accepts supported block tags (`latest`, `pending`, `safe`, `finalized`, or `earliest`) and canonical hexadecimal or decimal block quantities, and validates the request ID.
+
+```js
+import { buildBaseBalanceRequest } from "./src/balance-request.js";
+
+const request = buildBaseBalanceRequest(
+  "0x1111111111111111111111111111111111111111",
+  "latest",
+  "wallet-balance",
+);
+// Send this payload to your configured Base RPC endpoint.
+console.log(request.method); // "eth_getBalance"
+```
+
+This helper only constructs the request object. It does not contact an RPC provider, validate the returned balance, or establish account ownership or transaction finality.
