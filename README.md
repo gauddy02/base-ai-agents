@@ -472,3 +472,21 @@ console.log(request.method); // "eth_getTransactionReceipt"
 ```
 
 This helper only constructs the request payload. It does not contact an RPC provider, verify the returned receipt, establish finality, or confirm a payment. Validate the RPC response and apply your application's confirmation policy before acting on receipt data.
+
+### `buildBaseCallRequest(to, data, block = "latest", id = 1)`
+
+Build a JSON-RPC 2.0 request for `eth_call`. It validates and normalizes the destination address and even-length hexadecimal calldata, accepts supported block tags or canonical block quantities, and validates the request ID.
+
+```js
+import { buildBaseCallRequest } from "./src/call-request.js";
+
+const request = buildBaseCallRequest(
+  "0x1111111111111111111111111111111111111111",
+  "0x70a082310000000000000000000000002222222222222222222222222222222222222222",
+  "latest",
+);
+// Send this payload to your configured Base RPC endpoint.
+console.log(request.method); // "eth_call"
+```
+
+This helper only constructs the request object. It does not execute the call, contact an RPC provider, or verify the returned data. Verify the target contract and validate RPC responses before using them in application decisions.
