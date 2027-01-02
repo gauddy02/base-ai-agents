@@ -9,6 +9,7 @@ function normalizeBlock(block) {
   }
   if (BLOCK_TAGS.has(block)) return block;
   if (QUANTITY_PATTERN.test(block)) return block.toLowerCase();
+  if (/^0x[0-9a-fA-F]+$/.test(block)) return `0x${BigInt(block).toString(16)}`;
   if (/^(?:0|[1-9]\d*)$/.test(block)) return `0x${BigInt(block).toString(16)}`;
   throw new TypeError("block must be a supported tag or canonical block quantity");
 }
